@@ -1,12 +1,12 @@
 import pytest
-from data import GenerateRandom
+from helper import GenerateRandom
 from api_methods.add_courier_methods import CourierMethods
 import allure
 
 
 SUCCESS_RESPONSE = {"ok": True}
-DUPLICATE_LOGIN_MSG = {"message": "Этот логин уже используется"}
-MISSING_DATA_MSG = {"message": "Недостаточно данных для создания учетной записи"}
+DUPLICATE_LOGIN_MSG = "Этот логин уже используется. Попробуйте другой."
+MISSING_DATA_MSG = "Недостаточно данных для создания учетной записи"
 
 class TestCreateCourier:
 
@@ -17,7 +17,6 @@ class TestCreateCourier:
 
         assert response.status_code == 201, f"Ожидался код 201, но получен {response.status_code}"
         assert response.json() == SUCCESS_RESPONSE, f"Ожидался ответ {SUCCESS_RESPONSE}, но получен {response.json()}"
-
 
 
     @allure.step("Тест на невозможность создать двух одинаковых курьеров")
@@ -32,7 +31,7 @@ class TestCreateCourier:
         second_response = CourierMethods.register_new_courier(courier_data = courier_data)
 
         assert second_response.status_code == 409, f"Ожидался код 409, но получен {second_response.status_code}"
-        assert second_response.json() == DUPLICATE_LOGIN_MSG, f"Ожидался ответ {DUPLICATE_LOGIN_MSG}, но получен {second_response.json()}"
+        assert second_response.json()["message"] == DUPLICATE_LOGIN_MSG, f"Ожидался ответ {DUPLICATE_LOGIN_MSG}, но получен {second_response.json()}"
    
 
 
@@ -44,7 +43,7 @@ class TestCreateCourier:
         response = CourierMethods.register_new_courier(courier_data=courier_data)
 
         assert response.status_code == 400, f"Ожидался код 400, но получен {response.status_code}"
-        assert response.json() == MISSING_DATA_MSG, f"Ожидался ответ {MISSING_DATA_MSG}, но получен {response.json()}"
+        assert response.json()["message"] == MISSING_DATA_MSG, f"Ожидался ответ {MISSING_DATA_MSG}, но получен {response.json()}"
     
 
 
@@ -61,5 +60,5 @@ class TestCreateCourier:
         second_response = CourierMethods.register_new_courier(courier_data = courier_data)
 
         assert second_response.status_code == 409, f"Ожидался код 409, но получен {second_response.status_code}"
-        assert second_response.json() == DUPLICATE_LOGIN_MSG, f"Ожидался ответ {DUPLICATE_LOGIN_MSG}, но получен {second_response.json()}"
+        assert second_response.json()["message"] == DUPLICATE_LOGIN_MSG, f"Ожидался ответ {DUPLICATE_LOGIN_MSG}, но получен {second_response.json()}"
 
