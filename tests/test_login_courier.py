@@ -1,36 +1,57 @@
-import pytest
-from helper import GenerateRandom
-from api_methods.login_courier_methods import LoginCourierMethods
 import allure
-from unittest.mock import patch, Mock
+import pytest
+from helper import GenerateRandom 
+from api_methods.login_courier_methods import LoginCourierMethods
 
-SUCCESS_RESPONSE = {id: 12345} # id формируется после авторизации, куда мне его?
-#MISSING_DATA_MSG = {"message":  "Недостаточно данных для входа"}
-#ACCOUNT_NOT_FOUND_MSG = {"message": "Учетная запись не найдена"}
+NOT_FOUND_LOGIN_MSG = "Учетная запись не найдена"
+MISSING_DATA_MSG = "Недостаточно данных для входа"
 
-class TestLoginCourier:
-
-    @allure.step("Тест авторизацию курьера")
-    @patch('requests.post')  # Мокаем вызов requests.post
-    def test_authorization_courier(self, mock_post):
-
-        # Создаем мокнутый объект ответа
-        mock_response = Mock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = SUCCESS_RESPONSE
-        mock_post.return_value = mock_response
-
-        # Перед вызовом требуется зарегистрировать курьера, но т.к. он равен фиктивному,
-        # Можем пропустить или замокать вызов register_new_courier,
-        # но это не обязательно, если не тестируем регистрацию
-
-        # Вызов авторизации
-        courier_data = {"login": "test_login", "password": "test_pass"}
-        response = LoginCourierMethods.authorization_courier(courier_data)
-
-        # Проверки
+class TestCourierLogin:
+    
+    @allure.title("Курьер может авторизоваться")
+    def test_courier_can_login(self):
+        courier_data = GenerateRandom.register_new_courier_and_return_login_password()
+        login, password, first_name = courier_data
+        login_data = {"login": login, "password": password}
+        response = LoginCourierMethods.authorization_courier(login_data)
+        
         assert response.status_code == 200, f"Ожидался код 200, но получен {response.status_code}"
-        assert response.json() == SUCCESS_RESPONSE, f"Ожидался ответ {SUCCESS_RESPONSE}, но получен {response.json()}"
+        assert "id" in response.json(), f"Ожидался ответ с id, но получен {response.json()}"
 
+    @allure.title("Негативный тест: возврат ошибки при неправильном вводе логина или пароля")
+    @pytest.mark.parametrize("invalid_field", ["login", "password"])
+    def test_login_courier_with_invalid_field(self, invalid_field):
+        courier_data = GenerateRandom.register_new_courier_and_return_login_password()
+        login, password, first_name = courier_data
+        login_data = {"login": login, "password": password}
+        # попытка авторизоваться с измененным логином/паролем
+        login_data[invalid_field] = 'change'
+        response = LoginCourierMethods.authorization_courier(login_data)
+        
+        assert response.status_code == 404, f"Ожидался код 404, но получен {response.status_code}"
+        assert response.json()["message"] == NOT_FOUND_LOGIN_MSG, f"Ожидался ответ {NOT_FOUND_LOGIN_MSG}, но получен {response.json()}"
 
+    @allure.step("Негативный тест: возврат ошибки при отсутствии одного из полей при авторизации курьера")
+    @pytest.mark.parametrize("remote_field", ["login", "password"])
+    def test_login_courier_missing_field(self, remote_field):
+        courier_data = GenerateRandom.register_new_courier_and_return_login_password()
+        login, password, first_name = courier_data
+        login_data = {"login": login, "password": password}
+        login_data.pop(remote_field) # Удаляем обязательное поле 
+        response = LoginCourierMethods.authorization_courier(login_data)
 
+        assert response.status_code == 400, f"Ожидался код 400, но получен {response.status_code}"
+        assert response.json()["message"] == MISSING_DATA_MSG, f"Ожидался ответ {MISSING_DATA_MSG}, но получен {response.json()}"
+
+    @allure.title("Негативный тест: авторизация под несуществующим пользователем")
+    def test_login_nonexistent_courier(self):
+        # Данные несуществующего курьера
+        login_data = {
+            "login": "nonexistent_user",
+            "password": "some_password"
+        }
+    
+        response = LoginCourierMethods.authorization_courier(login_data)
+    
+        assert response.status_code == 404, f"Ожидался код 404, но получен {response.status_code}"
+        assert response.json()["message"] == NOT_FOUND_LOGIN_MSG, f"Ожидался ответ {NOT_FOUND_LOGIN_MSG}, но получен {response.json()}"
