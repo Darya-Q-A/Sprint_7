@@ -4,6 +4,7 @@ import string
 from curl import URL
 from faker import Faker
 import re
+from datetime import datetime, timedelta
 
 class GenerateRandom:
     #Генерация данных для создания курьера
@@ -51,3 +52,54 @@ class GenerateRandom:
             login_pass.append(first_name)
 
         return login_pass
+    
+
+class OrderDataGenerator:   
+    faker = Faker('ru_RU')
+    comment = ['Улыбнись', 'Не ной', 'Это всего лишь','Выспишься после получения диплома']
+    start_date = datetime(2026, 1, 1)
+    end_date = datetime(2027, 1, 1)
+
+    @staticmethod
+    def sanitize_phone(phone): 
+        sanitized_phone = re.sub(r'[^0-9]', '', phone)
+        return sanitized_phone
+    
+    @staticmethod
+    def sanitize_address(address, max_length=45):
+        sanitized_address = re.sub(r'[^А-Яа-я0-9, ]', '', address)
+        sanitized_address = sanitized_address[:max_length]
+        return sanitized_address
+
+    @staticmethod
+    def random_date():
+        time_delta = OrderDataGenerator.end_date - OrderDataGenerator.start_date
+        random_days = random.randint(0, time_delta.days)
+        date = OrderDataGenerator.start_date + timedelta(days=random_days)
+        return date.strftime("%Y-%m-%d")
+
+    @staticmethod
+    def generate_order_body(colors=None):        
+        firstName = OrderDataGenerator.faker.first_name()
+        lastName = OrderDataGenerator.faker.last_name()
+        address = OrderDataGenerator.sanitize_address(OrderDataGenerator.faker.address().replace("\n", ", ")  )[:40]
+        metroStation = random.randint(1, 30)
+        phone = OrderDataGenerator.sanitize_phone(OrderDataGenerator.faker.phone_number())
+        rentTime = random.randint(1, 30)
+        deliveryDate = OrderDataGenerator.random_date()
+        comment = random.choice(OrderDataGenerator.comment)       
+
+        body = {
+        "firstName": firstName,
+        "lastName": lastName,
+        "address": address,
+        "metroStation": metroStation,
+        "phone": phone,
+        "rentTime": rentTime,
+        "deliveryDate": deliveryDate,
+        "comment": comment
+        }
+        if colors is not None:
+            body["color"] = colors
+
+        return body

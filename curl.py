@@ -4,5 +4,6 @@ class URL:
     LOGIN_COURIER_ENDPOINT = f"{BASE_URL}/api/v1/courier/login"
     
     ORDER_ENDPOINT = f"{BASE_URL}/api/v1/orders"
+    CANCEL_ENDPOINT = f"{ORDER_ENDPOINT}/cancel"
 
     
