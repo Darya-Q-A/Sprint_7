@@ -1,6 +1,8 @@
 import pytest
 from helper import GenerateRandom
 from api_methods.add_courier_methods import CourierMethods
+from api_methods.login_courier_methods import LoginCourierMethods
+from api_methods.delete_courier_methods import DeleteCourierMethods
 import allure
 
 
@@ -13,22 +15,31 @@ class TestCreateCourier:
     @allure.step("Тест на создание курьера")
     def test_create_courier(self):
         courier_data = GenerateRandom.generate_courier_body()
-        response = CourierMethods.register_new_courier(courier_data = courier_data)
+        response = CourierMethods.register_new_courier(courier_data=courier_data)
 
         assert response.status_code == 201, f"Ожидался код 201, но получен {response.status_code}"
         assert response.json() == SUCCESS_RESPONSE, f"Ожидался ответ {SUCCESS_RESPONSE}, но получен {response.json()}"
 
+        auth_response = LoginCourierMethods.authorization_courier({
+            "login": courier_data["login"],
+            "password": courier_data["password"]
+            })
+        courier_id = auth_response.json()["id"]
+    
+        # чистим  после теста
+        DeleteCourierMethods.delete_courier(courier_id)
+
 
     @allure.step("Тест на невозможность создать двух одинаковых курьеров")
-    def test_cannot_create_duplicate_courier(self):
-        # создаём курьера в первый раз
-        courier_data = GenerateRandom.generate_courier_body()
-        first_response = CourierMethods.register_new_courier(courier_data = courier_data)
-
-        assert first_response.status_code == 201, f"ожидался код 201, но получен {first_response.status_code}"
+    def test_cannot_create_duplicate_courier(self, courier_for_create):
+        duplicate_data = {
+        "login": courier_for_create["login"],
+        "password": courier_for_create["password"],
+        "firstName": courier_for_create["first_name"]
+        }
 
         # повторная попытка создать курьера с теми же данными
-        second_response = CourierMethods.register_new_courier(courier_data = courier_data)
+        second_response = CourierMethods.register_new_courier(courier_data = duplicate_data)
 
         assert second_response.status_code == 409, f"Ожидался код 409, но получен {second_response.status_code}"
         assert second_response.json()["message"] == DUPLICATE_LOGIN_MSG, f"Ожидался ответ {DUPLICATE_LOGIN_MSG}, но получен {second_response.json()}"
@@ -49,15 +60,16 @@ class TestCreateCourier:
 
     @allure.step("Негативный тест: возврат ошибки при попытки создать курьера с уже существующим логином")
     @pytest.mark.parametrize("reditable_field", ["password", "firstName"])
-    def test_create_courier_with_existing_login(self, reditable_field):
-        # создаём курьера в первый раз
-        courier_data = GenerateRandom.generate_courier_body()
-        first_response = CourierMethods.register_new_courier(courier_data = courier_data)
-        assert first_response.status_code == 201, f"ожидался код 201, но получен {first_response.status_code}"
+    def test_create_courier_with_existing_login(self, reditable_field, courier_for_create):
+        duplicate_data = {
+        "login": courier_for_create["login"],
+        "password": courier_for_create["password"],
+        "firstName": courier_for_create["first_name"]
+        }
 
         # повторная попытка создать курьера с уже существующим логином (password и firstName меняем)
-        courier_data[reditable_field] = 'change'  # меняем значение поля 
-        second_response = CourierMethods.register_new_courier(courier_data = courier_data)
+        duplicate_data[reditable_field] = 'change'  # меняем значение поля 
+        second_response = CourierMethods.register_new_courier(courier_data = duplicate_data)
 
         assert second_response.status_code == 409, f"Ожидался код 409, но получен {second_response.status_code}"
         assert second_response.json()["message"] == DUPLICATE_LOGIN_MSG, f"Ожидался ответ {DUPLICATE_LOGIN_MSG}, но получен {second_response.json()}"

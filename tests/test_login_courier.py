@@ -9,21 +9,26 @@ MISSING_DATA_MSG = "Недостаточно данных для входа"
 class TestCourierLogin:
     
     @allure.title("Курьер может авторизоваться")
-    def test_courier_can_login(self):
-        courier_data = GenerateRandom.register_new_courier_and_return_login_password()
-        login, password, first_name = courier_data
-        login_data = {"login": login, "password": password}
+    def test_courier_can_login(self, courier_for_login):
+        
+        login_data = {
+            "login": courier_for_login["login"], 
+            "password": courier_for_login["password"]
+            }
         response = LoginCourierMethods.authorization_courier(login_data)
         
         assert response.status_code == 200, f"Ожидался код 200, но получен {response.status_code}"
         assert "id" in response.json(), f"Ожидался ответ с id, но получен {response.json()}"
 
+
     @allure.title("Негативный тест: возврат ошибки при неправильном вводе логина или пароля")
     @pytest.mark.parametrize("invalid_field", ["login", "password"])
-    def test_login_courier_with_invalid_field(self, invalid_field):
-        courier_data = GenerateRandom.register_new_courier_and_return_login_password()
-        login, password, first_name = courier_data
-        login_data = {"login": login, "password": password}
+    def test_login_courier_with_invalid_field(self, invalid_field, courier_for_login):
+        
+        login_data = {
+            "login": courier_for_login["login"], 
+            "password": courier_for_login["password"]
+            }
         # попытка авторизоваться с измененным логином/паролем
         login_data[invalid_field] = 'change'
         response = LoginCourierMethods.authorization_courier(login_data)
@@ -33,10 +38,12 @@ class TestCourierLogin:
 
     @allure.step("Негативный тест: возврат ошибки при отсутствии одного из полей при авторизации курьера")
     @pytest.mark.parametrize("remote_field", ["login", "password"])
-    def test_login_courier_missing_field(self, remote_field):
-        courier_data = GenerateRandom.register_new_courier_and_return_login_password()
-        login, password, first_name = courier_data
-        login_data = {"login": login, "password": password}
+    def test_login_courier_missing_field(self, remote_field, courier_for_login):
+        
+        login_data = {
+            "login": courier_for_login["login"], 
+            "password": courier_for_login["password"]
+            }
         login_data.pop(remote_field) # Удаляем обязательное поле 
         response = LoginCourierMethods.authorization_courier(login_data)
 
@@ -55,3 +62,5 @@ class TestCourierLogin:
     
         assert response.status_code == 404, f"Ожидался код 404, но получен {response.status_code}"
         assert response.json()["message"] == NOT_FOUND_LOGIN_MSG, f"Ожидался ответ {NOT_FOUND_LOGIN_MSG}, но получен {response.json()}"
+
+        

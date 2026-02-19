@@ -42,7 +42,7 @@ class GenerateRandom:
         }
 
         # отправляем запрос на регистрацию курьера
-        response = requests.post(URL.ADD_COURIER_ENDPOINT, json=payload)
+        response = requests.post(URL.COURIER_ENDPOINT, json=payload)
 
         # если регистрация прошла успешно (код ответа 201), добавляем в список логин и пароль курьера
         if response.status_code == 201:
