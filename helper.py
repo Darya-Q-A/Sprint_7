@@ -55,6 +55,7 @@ class GenerateRandom:
     
 
 class OrderDataGenerator:   
+     #Генерация данных для создания заказа
     faker = Faker('ru_RU')
     comment = ['Улыбнись', 'Не ной', 'Это всего лишь','Выспишься после получения диплома']
     start_date = datetime(2026, 1, 1)

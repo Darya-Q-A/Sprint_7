@@ -8,6 +8,7 @@ import allure
 class TestCreateOrder:
 
     @allure.title("Создание заказа с разными цветами")
+    @allure.description("Параметризованный тест проверяет возможность выбора цвета самоката") 
     @pytest.mark.parametrize("colors", [
         ["BLACK"],           # только чёрный
         ["GREY"],            # только серый

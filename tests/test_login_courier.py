@@ -9,6 +9,7 @@ MISSING_DATA_MSG = "Недостаточно данных для входа"
 class TestCourierLogin:
     
     @allure.title("Курьер может авторизоваться")
+    @allure.description("Тест проверяет возможность авторизации курьера")
     def test_courier_can_login(self, courier_for_login):
         
         login_data = {
@@ -22,6 +23,7 @@ class TestCourierLogin:
 
 
     @allure.title("Негативный тест: возврат ошибки при неправильном вводе логина или пароля")
+    @allure.description("Параметризованный тест проверяет код и текст ошибки при неправильном вводе логина или пароля")
     @pytest.mark.parametrize("invalid_field", ["login", "password"])
     def test_login_courier_with_invalid_field(self, invalid_field, courier_for_login):
         
@@ -37,6 +39,7 @@ class TestCourierLogin:
         assert response.json()["message"] == NOT_FOUND_LOGIN_MSG, f"Ожидался ответ {NOT_FOUND_LOGIN_MSG}, но получен {response.json()}"
 
     @allure.step("Негативный тест: возврат ошибки при отсутствии одного из полей при авторизации курьера")
+    @allure.description("Параметризованный тест проверяет код и текст ошибки при отстутствии логина или пароля")
     @pytest.mark.parametrize("remote_field", ["login", "password"])
     def test_login_courier_missing_field(self, remote_field, courier_for_login):
         
@@ -51,6 +54,7 @@ class TestCourierLogin:
         assert response.json()["message"] == MISSING_DATA_MSG, f"Ожидался ответ {MISSING_DATA_MSG}, но получен {response.json()}"
 
     @allure.title("Негативный тест: авторизация под несуществующим пользователем")
+    @allure.description("Тест проверяет код и текст ошибки при попытке авторизации под несуществующим пользователем")
     def test_login_nonexistent_courier(self):
         # Данные несуществующего курьера
         login_data = {

@@ -5,7 +5,7 @@ import allure
 class TestListOrder:
 
     @allure.title("Проверка получения списка заказов")
-  
+    @allure.description("Тест проверяет, что в тело ответа возвращается список заказов")  
     def test_list_order(self):
         
         response = ListOrderMethods.display_a_list_of_orders()

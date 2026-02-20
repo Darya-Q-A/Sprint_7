@@ -13,6 +13,7 @@ MISSING_DATA_MSG = "Недостаточно данных для создани�
 class TestCreateCourier:
 
     @allure.step("Тест на создание курьера")
+    @allure.description("Тест проверяет возможность создания курьера")
     def test_create_courier(self):
         courier_data = GenerateRandom.generate_courier_body()
         response = CourierMethods.register_new_courier(courier_data=courier_data)
@@ -31,6 +32,7 @@ class TestCreateCourier:
 
 
     @allure.step("Тест на невозможность создать двух одинаковых курьеров")
+    @allure.description("Тест проверяет код и текст ошибки при попытке создать дубля курьера")
     def test_cannot_create_duplicate_courier(self, courier_for_create):
         duplicate_data = {
         "login": courier_for_create["login"],
@@ -47,6 +49,7 @@ class TestCreateCourier:
 
 
     @allure.step("Негативный тест: возврат ошибки при отсутствии одного из полей при создании курьера")
+    @allure.description("Тест проверяет код и текст ошибки при отсутствии поля")
     @pytest.mark.parametrize("remote_field", ["login", "password"])
     def test_create_courier_missing_field(self, remote_field):
         courier_data = GenerateRandom.generate_courier_body()
@@ -59,6 +62,7 @@ class TestCreateCourier:
 
 
     @allure.step("Негативный тест: возврат ошибки при попытки создать курьера с уже существующим логином")
+    @allure.description("параметризованный тест проверяет код и текст ошибки при потыке создать курьера с логином из базы. пароль и имя изменяются")
     @pytest.mark.parametrize("reditable_field", ["password", "firstName"])
     def test_create_courier_with_existing_login(self, reditable_field, courier_for_create):
         duplicate_data = {

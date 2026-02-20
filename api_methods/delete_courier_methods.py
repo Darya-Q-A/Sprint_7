@@ -9,7 +9,9 @@ class DeleteCourierMethods:
     @allure.step("Удаление курьера")
     def delete_courier(courier_id):
         
-        url = f"{URL.COURIER_ENDPOINT}"
-        payload = {"id": courier_id}
-        response = requests.delete(url, json=payload)
+        url = URL.COURIER_ENDPOINT
+        params = {"id": courier_id}
+        response = requests.delete(url, params=params)
         return response
+    
+    
